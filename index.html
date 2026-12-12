@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetCare [G MVP Servicios para Mascotas</title>
+  <style>
+    :root {
+      --primary: #1E3A8A;
+      --accent: #2563EB;
+      --success: #059669;
+      --warning: #D97706;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --radius: 4px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .navbar {
+      background: var(--primary);
+      color: #FFF;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.3px; }
+    .nav-links { display: flex; gap: 1.25rem; align-items: center; font-size: 0.95rem; }
+    .nav-links a { color: #FFF; text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { text-decoration: underline; }
+
+    .container { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+
+    .panel-top {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .pet-badge { font-size: 0.9rem; color: var(--muted); }
+    .pet-badge strong { color: var(--text); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      background: var(--surface);
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    select, input {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      background: #FFF;
+      color: var(--text);
+    }
+
+    select:focus, input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .provider-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .verified {
+      background: #DBEAFE;
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--radius);
+    }
+
+    .service-meta { font-size: 0.9rem; color: var(--muted); }
+    .price-tag { font-size: 1.15rem; font-weight: 700; color: var(--success); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFF;
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.6rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--accent); }
+
+    .btn-secondary {
+      background: #E2E8F0;
+      color: var(--text);
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.4rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .alert-empty {
+      background: #FEF3C7;
+      border: 1px solid var(--warning);
+      color: #78350F;
+      padding: 1rem;
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+    }
+
+    .toast {
+      background: #ECFDF5;
+      border: 1px solid var(--success);
+      color: #065F46;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.65rem; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); color: var(--muted); font-size: 0.82rem; text-transform: uppercase; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-pendiente { background: #FEF3C7; color: var(--warning); border: 1px solid var(--warning); }
+    .badge-confirmada { background: #D1FAE5; color: var(--success); border: 1px solid var(--success); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+    }
+
+    .form-group { margin-top: 0.85rem; display: flex; flex-direction: column; gap: 0.3rem; }
+    .form-group label { font-size: 0.88rem; font-weight: 600; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.15rem; }
+  </style>
+</head>
+<body>
+  <div class="petcare-app">
+    <header class="navbar">
+      <h1 class="logo">PetCare</h1>
+      <nav class="nav-links">
+        <a href="#catalog">Catálogo</a>
+        <a href="#reservas">Mis Reservas (<span id="reserva-count">0</span>)</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <div id="feedback-banner" class="toast" style="display: none;"></div>
+
+      <section class="panel-top">
+        <div class="pet-badge">
+          Usuaria: <strong>Sofía Martínez</strong> (Propietaria) [G Mascota activa:
+          <strong id="active-pet-summary">Boby (Perro Beagle, 3 años - Correa corta)</strong>
+        </div>
+        <button class="btn-secondary" id="btn-toggle-pet">+ Registrar / Cambiar Mascota</button>
+      </section>
+
+      <section id="pet-form-box" class="section-card" style="display: none;">
+        <h3>Registro Rápido de Mascota</h3>
+        <form id="pet-form" class="filter-bar" style="margin-top: 0.75rem; margin-bottom: 0; border: none; padding: 0;">
+          <input type="text" id="pet-name" placeholder="Nombre (ej. Luna)" required />
+          <input type="text" id="pet-breed" placeholder="Especie y raza (ej. Perro Beagle)" required />
+          <input type="text" id="pet-notes" placeholder="Notas (ej. 3 años - Correa corta)" required />
+          <button type="submit" class="btn-primary">Guardar Mascota</button>
+        </form>
+      </section>
+
+      <section id="catalog">
+        <h2 style="margin-bottom: 0.65rem;">Catálogo de Servicios Verificados</h2>
+        <div class="filter-bar">
+          <select id="filter-service" aria-label="Filtrar por servicio">
+            <option value="ALL">Todos los servicios</option>
+            <option value="Paseo Canino">Paseo Canino</option>
+            <option value="Peluquería">Peluquería</option>
+            <option value="Cuidado Temporal">Cuidado Temporal</option>
+          </select>
+
+          <select id="sort-price" aria-label="Ordenar por tarifa">
+            <option value="asc">Precio: menor a mayor</option>
+            <option value="desc">Precio: mayor a menor</option>
+          </select>
+        </div>
+
+        <div id="empty-state" class="alert-empty" style="display: none;">
+          No se encontraron proveedores para el filtro seleccionado. Prueba con otra categoría.
+        </div>
+
+        <section class="provider-grid" id="provider-grid"></section>
+      </section>
+
+      <section id="reservas" class="section-card">
+        <h2>Mis Reservas</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Proveedor</th>
+              <th>Mascota</th>
+              <th>Fecha y Hora</th>
+              <th>Tarifa</th>
+              <th>Estado</th>
+              <th>Acción Simulada</th>
+            </tr>
+          </thead>
+          <tbody id="reservas-tbody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h3 id="modal-title">Solicitar Cita</h3>
+      <p id="modal-provider-info" class="service-meta" style="margin-top: 0.25rem;"></p>
+
+      <form id="booking-form">
+        <div class="form-group">
+          <label for="booking-pet">Mascota a atender</label>
+          <select id="booking-pet" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="booking-date">Fecha</label>
+          <input type="date" id="booking-date" required />
+        </div>
+
+        <div class="form-group">
+          <label for="booking-time">Hora</label>
+          <input type="time" id="booking-time" value="10:00" required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btn-cancel-modal">Cancelar</button>
+          <button type="submit" class="btn-primary" id="btn-submit-booking">Enviar Solicitud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      PETS: "petcare_mvp_pets_v1",
+      BOOKINGS: "petcare_mvp_bookings_v1"
+    };
+
+    const PROVIDERS = [
+      { id: "PRV-1", name: "Carlos Gómez", service: "Paseo Canino", zone: "Zona Norte", price: 25000, rating: "4.9 (34 reseñas)" },
+      { id: "PRV-2", name: "Servicios Alpha", service: "Paseo Canino", zone: "Zona Norte", price: 30000, rating: "4.7 (19 reseñas)" },
+      { id: "PRV-3", name: "Estética Canina Huellas", service: "Peluquería", zone: "Centro", price: 42000, rating: "4.8 (27 reseñas)" },
+      { id: "PRV-4", name: "Hogar Seguro Mascotas", service: "Cuidado Temporal", zone: "Zona Norte", price: 55000, rating: "5.0 (15 reseñas)" }
+    ];
+
+    const DEFAULT_PETS = [
+      { id: "PET-1", name: "Boby", breed: "Perro Beagle", notes: "3 años - Correa corta" }
+    ];
+
+    const DEFAULT_BOOKINGS = [
+      {
+        id: "#RES-089",
+        providerName: "Servicios Alpha",
+        petLabel: "Boby (Perro Beagle)",
+        datetime: "2026-11-10 09:00",
+        price: 30000,
+        status: "CONFIRMADA"
+      }
+    ];
+
+    let pets = JSON.parse(localStorage.getItem(STORAGE_KEYS.PETS)) || DEFAULT_PETS;
+    let bookings = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKINGS)) || DEFAULT_BOOKINGS;
+    let selectedProvider = null;
+
+    const formatCOP = (amount) =>
+      new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(amount) + " / hr";
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.PETS, JSON.stringify(pets));
+      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
+    }
+
+    function showFeedback(msg) {
+      const banner = document.getElementById("feedback-banner");
+      banner.textContent = msg;
+      banner.style.display = "block";
+      setTimeout(() => { banner.style.display = "none"; }, 4000);
+    }
+
+    function renderPetUI() {
+      const active = pets[pets.length - 1];
+      document.getElementById("active-pet-summary").textContent =
+        `${active.name} (${active.breed}, ${active.notes})`;
+
+      const select = document.getElementById("booking-pet");
+      select.innerHTML = pets
+        .map((p) => `<option value="${p.name} (${p.breed})">${p.name} [G ${p.breed}</option>`)
+        .join("");
+      select.value = `${active.name} (${active.breed})`;
+    }
+
+    function renderProviders() {
+      const serviceFilter = document.getElementById("filter-service").value;
+      const sortOrder = document.getElementById("sort-price").value;
+
+      let list = PROVIDERS.filter((p) => serviceFilter === "ALL" || p.service === serviceFilter);
+      list.sort((a, b) => (sortOrder === "asc" ? a.price - b.price : b.price - a.price));
+
+      const grid = document.getElementById("provider-grid");
+      const empty = document.getElementById("empty-state");
+
+      if (!list.length) {
+        grid.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+
+      empty.style.display = "none";
+      grid.innerHTML = list
+        .map(
+          (p) => 
+          <article class="provider-card">
+            <div>
+              <div class="card-header">
+                <h3>${p.name}</h3>
+                <span class="verified">Verificado</span>
+              </div>
+              <p class="service-meta">${p.service}  ${p.zone}</p>
+              <p class="service-meta"> ${p.rating}</p>
+            </div>
+            <div>
+              <p class="price-tag" style="margin-bottom: 0.6rem;">${formatCOP(p.price)}</p>
+              <button class="btn-primary" style="width: 100%;" onclick="openBooking('${p.id}')">
+                Solicitar Reserva
+              </button>
+            </div>
+          </article>
+        
+        )
+        .join("");
+    }
+
+    function renderBookings() {
+      const tbody = document.getElementById("reservas-tbody");
+      document.getElementById("reserva-count").textContent = bookings.length;
+
+      tbody.innerHTML = bookings
+        .map(
+          (b) => 
+          <tr>
+            <td><strong>${b.id}</strong></td>
+            <td>${b.providerName}</td>
+            <td>${b.petLabel}</td>
+            <td>${b.datetime}</td>
+            <td>${formatCOP(b.price)}</td>
+            <td>
+              <span class="badge ${b.status === "PENDIENTE" ? "badge-pendiente" : "badge-confirmada"}">
+                ${b.status}
+              </span>
+            </td>
+            <td>
+              ${
+                b.status === "PENDIENTE"
+                  ? <button class="btn-secondary" onclick="confirmBooking('${b.id}')">Simular Aceptar</button>
+                  : <span class="service-meta">Confirmada</span>
+              }
+            </td>
+          </tr>
+        
+        )
+        .join("");
+    }
+
+    window.openBooking = function (providerId) {
+      selectedProvider = PROVIDERS.find((p) => p.id === providerId);
+      if (!selectedProvider) return;
+
+      document.getElementById("modal-title").textContent = Solicitud de Cita  ${selectedProvider.name};
+      document.getElementById("modal-provider-info").textContent =
+        ${selectedProvider.service} (${selectedProvider.zone})  Tarifa: ${formatCOP(selectedProvider.price)};
+      document.getElementById("btn-submit-booking").textContent =
+        Enviar Solicitud (${formatCOP(selectedProvider.price).replace(" / hr", " COP")});
+
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+      document.getElementById("booking-date").value = tomorrow;
+      document.getElementById("booking-modal").classList.add("open");
+    };
+
+    window.confirmBooking = function (bookingId) {
+      bookings = bookings.map((b) => (b.id === bookingId ? { ...b, status: "CONFIRMADA" } : b));
+      saveState();
+      renderBookings();
+      showFeedback(La reserva ${bookingId} cambió a estado CONFIRMADA.);
+    };
+
+    document.getElementById("btn-toggle-pet").addEventListener("click", () => {
+      const box = document.getElementById("pet-form-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("pet-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("pet-name").value.trim();
+      const breed = document.getElementById("pet-breed").value.trim();
+      const notes = document.getElementById("pet-notes").value.trim();
+      if (!name || !breed || !notes) return;
+
+      pets.push({ id: PET-${Date.now()}, name, breed, notes });
+      saveState();
+      renderPetUI();
+      e.target.reset();
+      document.getElementById("pet-form-box").style.display = "none";
+      showFeedback(Mascota "${name}" registrada y seleccionada para reservas.);
+    });
+
+    document.getElementById("filter-service").addEventListener("change", renderProviders);
+    document.getElementById("sort-price").addEventListener("change", renderProviders);
+
+    document.getElementById("btn-cancel-modal").addEventListener("click", () => {
+      document.getElementById("booking-modal").classList.remove("open");
+    });
+
+    document.getElementById("booking-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!selectedProvider) return;
+
+      const petLabel = document.getElementById("booking-pet").value;
+      const date = document.getElementById("booking-date").value;
+      const time = document.getElementById("booking-time").value;
+
+      const newBooking = {
+        id: #RES-${Math.floor(105 + Math.random() * 890)},
+        providerName: selectedProvider.name,
+        petLabel,
+        datetime: ${date} ${time},
+        price: selectedProvider.price,
+        status: "PENDIENTE"
+      };
+
+      bookings.unshift(newBooking);
+      saveState();
+      renderBookings();
+      document.getElementById("booking-modal").classList.remove("open");
+      showFeedback(Reserva ${newBooking.id} creada en estado PENDIENTE para ${petLabel}.);
+    });
+
+    renderPetUI();
+    renderProviders();
+    renderBookings();
+  </script>
+</body>
+</html>
